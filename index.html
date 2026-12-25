@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>読みこんでいます</title>
+<style>body{font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:0 20px;color-scheme:light dark}</style></head>
+<body><p id="p">読みこんでいます…</p>
+<script>
+(async()=>{
+  const say=t=>{document.getElementById('p').textContent=t},[k,b]=location.hash.slice(1).split('~')[0].split('/'),pg=/^[1-4]$/.test(b)?b:'0';
+  if(!/^[\w-]{43}$/.test(k))return say('リンクが最後まで入っていません。もらったリンクを、もう一度そのまま開いてください。');
+  try{
+    const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    const toku=async u=>{let r;for(let i=0;;i++)try{r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(25e3)});if(!r.ok)throw Error('通信');r=await r.arrayBuffer();break}catch(e){if(i>1)throw e}const b=new Uint8Array(r),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+    const yomu=n=>toku(n+'.bin?t='+Math.floor(Date.now()/6e4)),kazu=()=>toku('https://raw.githubusercontent.com/cotoloopdesu/board/d/d.bin?t='+Math.floor(Date.now()/6e4));
+    const [t,d]=await Promise.all([yomu(pg),pg==='3'?kazu():'']);
+    window.YOMI={k,pg,yomu,kazu};document.open();document.write(d?t.replace('/*DATA*/null',()=>d):t);document.close();
+  }catch(e){say(e.name==='OperationError'?'リンクが古いか、間違っています。もらった人に、新しいリンクを聞いてください。':'読みこめませんでした。通信のつながる所で、もう一度開いてください。')}
+})();
+</script></body></html>
